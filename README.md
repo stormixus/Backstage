@@ -1,4 +1,4 @@
-# Backstage 0.6.2
+# Backstage 0.6.3
 
 독립 실행형 Back 앱을 관리하는 한국어 macOS 포털. [개발 계획](docs/Roadmap.md) · [협업 검토](docs/Collaboration.md)
 
@@ -6,7 +6,7 @@
 
 [GitHub Releases](https://github.com/stormixus/Backstage/releases)에서 Apple Silicon용 ZIP을 받아 압축을 풀고 Backstage를 응용 프로그램 폴더로 옮긴다. macOS 14 이상에서 실행한다. 개별 Back 앱은 포함하지 않는다.
 
-**0.6.2는 Developer ID로 서명한 공증 전 시험판이다.** macOS에서 실행을 차단할 수 있다. 보안 설정을 유지하고 공증된 버전을 기다리거나 소스에서 빌드할 수 있다.
+**[0.6.3 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.6.3/Backstage-0.6.3-arm64.zip)** · Developer ID 서명과 Apple 공증을 마쳤다. 0.6.2 공개 시험판을 사용 중이면 업데이트 화면에서 새 버전을 확인할 수 있다.
 
 - 기존 로컬 빌드에는 피드가 없어 배포본을 처음 한 번 직접 설치해야 한다. 배포본의 업데이트 화면에서 ‘Backstage 업데이트 확인…’을 선택한다. 자동 다운로드는 꺼져 있다.
 - 설정(⌘,)에서 ‘로그인 시 Backstage 실행’을 켠다. 등록된 상태와 마지막으로 macOS에서 로그인 실행 이벤트를 받은 시각이 따로 표시된다. 다른 앱의 로그인 설정은 변경하지 않는다.

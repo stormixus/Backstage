@@ -39,8 +39,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.backstage.portal</string>
 <key>CFBundleIconFile</key><string>Icon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.6.2</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>0.6.3</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>CFBundleDevelopmentRegion</key><string>ko</string>
 <key>CFBundleLocalizations</key><array><string>ko</string></array>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
@@ -55,7 +55,7 @@ cat > "$worker/Contents/Info.plist" <<'XPC'
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>local.backstage.portal.inspector</string>
 <key>CFBundleExecutable</key><string>BackstageWorker</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>CFBundlePackageType</key><string>XPC!</string>
 <key>XPCService</key><dict><key>ServiceType</key><string>Application</string></dict>
 </dict></plist>

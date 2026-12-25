@@ -25,7 +25,7 @@ struct Releases: View {
             Text("Backstage " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"))
                 .font(.largeTitle.bold())
             Text("이번 버전의 변경 사항").font(.headline)
-            Text("설정에서 로그인 항목 등록 상태와 마지막 자동 실행 시각을 따로 확인할 수 있습니다. 업데이트 배포 전 내장 구성요소의 서명 검사도 강화했습니다.")
+            Text("Apple 공증을 위한 배포 빌드입니다. 설정에서 로그인 항목 등록 상태와 마지막 자동 실행 시각을 따로 확인할 수 있습니다.")
             Button("Backstage 업데이트 확인…", action: Updates.check).disabled(!Updates.configured)
             if !Updates.configured {
                 Text("Sparkle 업데이트 피드와 공개키가 설정되지 않은 로컬 빌드입니다.")
