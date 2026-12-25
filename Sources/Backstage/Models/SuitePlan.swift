@@ -60,6 +60,19 @@ struct SuitePlan {
         skipped = excluded
     }
 
+    // Runs without a confirmation, so apps that are already running are left out
+    // and anything still skipped is a problem the user should hear about.
+    static func login(_ group: LaunchGroup, entries: [Entry], busy: Set<String>,
+                      capture: (Entry) -> SuiteTarget?) -> Self {
+        Self(action: .start, title: "\(group.name) · 로그인 시",
+             entries: entries.filter { group.members.contains($0.id) && $0.status != .running },
+             busy: busy, capture: capture)
+    }
+
+    func needsAlert(_ report: Report, attended: Bool) -> Bool {
+        report.failed > 0 || !skipped.isEmpty || (attended && targets.count > 1)
+    }
+
     var preview: String {
         let names = targets.map { target in
             let pid = target.entry.pids.first.map { " · PID \($0)" } ?? ""

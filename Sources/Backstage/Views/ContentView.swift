@@ -23,7 +23,7 @@ struct ContentView: View {
     var results: [Entry] {
         portal.entries.filter {
             (filter == nil || filter == $0.status) &&
-            (query.isEmpty || ($0.id + " " + $0.product.category).localizedCaseInsensitiveContains(query))
+            $0.matches(query)
         }
     }
 

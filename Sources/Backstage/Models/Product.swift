@@ -40,6 +40,12 @@ struct Entry: Identifiable, Equatable {
 }
 
 extension Entry {
+    // Every word must appear in the name, category or description.
+    func matches(_ query: String) -> Bool {
+        let text = [id, product.category, product.summary].joined(separator: " ")
+        return query.split(whereSeparator: \.isWhitespace).allSatisfy { text.localizedStandardContains($0) }
+    }
+
     var spokenStatus: String {
         status == .planned ? "개발 중, 아직 실행 가능한 빌드가 없습니다" : status.rawValue
     }

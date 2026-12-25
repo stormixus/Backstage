@@ -49,6 +49,7 @@ struct LaunchGroupsView: View {
     @State private var removing: LaunchGroup?
     @State private var editing: UUID?
     @State private var error: String?
+    @State private var loginItem = LoginItem()
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var duplicate: Bool {
         portal.groups.contains { $0.id != editing && $0.name.lowercased() == trimmed.lowercased() }
@@ -57,17 +58,32 @@ struct LaunchGroupsView: View {
         VStack(alignment: .leading, spacing: 18) {
             Text("앱 묶음").font(.largeTitle.bold())
             Text("함께 사용할 앱을 저장해 한 번에 실행하세요. 이미 실행 중인 앱은 건너뜁니다.").foregroundStyle(.secondary)
+            if let group = portal.loginGroup, loginItem.status != .enabled {
+                HStack {
+                    Label("‘\(group.name)’ 묶음을 자동 실행하려면 설정에서 ‘로그인 시 Backstage 실행’을 켜고 시스템 승인을 확인하세요.",
+                          systemImage: "exclamationmark.triangle")
+                    Spacer()
+                    SettingsLink { Text("설정 열기…") }
+                }.padding(16).panel()
+            }
             ForEach(portal.groups) { group in
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(group.name).font(.headline)
                         Text(group.members.joined(separator: " · ")).foregroundStyle(.secondary)
+                        if portal.loginGroupID == group.id {
+                            Label("로그인 시 자동 실행", systemImage: "power").font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                     Spacer()
                     Button("실행…") { portal.request(.start, group: group) }
                         .disabled(portal.progress != nil)
                         .accessibilityLabel("\(group.name) 실행")
                     Menu {
+                        Toggle("로그인 시 자동 실행", isOn: Binding(
+                            get: { portal.loginGroupID == group.id },
+                            set: { portal.setLoginGroup($0 ? group.id : nil) }
+                        ))
                         Button("실행 중인 묶음 앱 종료…") { portal.request(.stop, group: group) }
                             .disabled(portal.progress != nil || !portal.entries.contains { group.members.contains($0.id) && $0.canStop })
                         Button("편집") { editing = group.id; name = group.name; selected = Set(group.members) }
@@ -110,9 +126,16 @@ struct LaunchGroupsView: View {
         }
         .alert("묶음을 삭제할까요?", isPresented: Binding(get: { removing != nil },
             set: { if !$0 { removing = nil } }), presenting: removing) { group in
-            Button("묶음 삭제", role: .destructive) { save(portal.groups.filter { $0.id != group.id }) }
+            Button("묶음 삭제", role: .destructive) {
+                if portal.loginGroupID == group.id { portal.setLoginGroup(nil) }
+                save(portal.groups.filter { $0.id != group.id })
+            }
             Button("취소", role: .cancel) {}
         } message: { group in Text("‘\(group.name)’ 목록만 삭제합니다. 각 앱은 그대로 유지됩니다.") }
+        .onAppear { loginItem.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            loginItem.refresh()
+        }
     }
 
     func reset() { name = ""; editing = nil; selected = []; error = nil }

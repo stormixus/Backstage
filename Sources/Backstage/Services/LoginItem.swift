@@ -79,14 +79,21 @@ struct LoginLocation: Equatable {
 // A manual launch must never replace the last observed login launch.
 @MainActor final class LaunchObserver: NSObject, NSApplicationDelegate {
     static let key = "lastLoginLaunch"
-    static func record(_ event: NSAppleEventDescriptor?, in defaults: UserDefaults, at date: Date) {
+    // Owned here so a login launch can start apps even when no window opens.
+    let portal = Portal()
+
+    @discardableResult
+    static func record(_ event: NSAppleEventDescriptor?, in defaults: UserDefaults, at date: Date) -> Bool {
         guard let event, event.eventClass == kCoreEventClass, event.eventID == kAEOpenApplication,
               event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
-        else { return }
+        else { return false }
         defaults.set(date.timeIntervalSince1970, forKey: key)
+        return true
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        Self.record(NSAppleEventManager.shared().currentAppleEvent, in: .standard, at: Date())
+        if Self.record(NSAppleEventManager.shared().currentAppleEvent, in: .standard, at: Date()) {
+            portal.startLoginGroup()
+        }
     }
 }

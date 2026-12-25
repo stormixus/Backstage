@@ -23,4 +23,11 @@ struct LaunchGroup: Codable, Identifiable, Equatable {
               let groups = try? JSONDecoder().decode([Self].self, from: data) else { return [] }
         return validated(groups)
     }
+
+    // Kept outside backups: restoring a file must not turn on automatic launching.
+    static let loginKey = "BackstageLoginGroup"
+
+    static func readLoginID(from defaults: UserDefaults) -> UUID? {
+        defaults.string(forKey: loginKey).flatMap(UUID.init(uuidString:))
+    }
 }

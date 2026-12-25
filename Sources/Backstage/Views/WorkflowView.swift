@@ -79,7 +79,8 @@ struct WorkflowView: View {
         case "Snapback": "스튜디오 열기"
         case "Clipback": "패널 열기"
         case "Folderback": "파일 선반 열기"
-        default: "아이콘 관리 설정 열기"
+        case "Tuckback": "아이콘 관리 설정 열기"
+        default: "앱 열기"
         }
     }
 
