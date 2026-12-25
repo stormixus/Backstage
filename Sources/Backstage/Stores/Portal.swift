@@ -12,6 +12,7 @@ final class Portal {
     var problem: String?
     var confirmation: SuitePlan?
     private(set) var groups = LaunchGroup.read(from: .standard)
+    private(set) var loginGroupID = LaunchGroup.readLoginID(from: .standard)
     private(set) var progress: BatchProgress?
     private(set) var history: [ActivityRecord] = []
 
@@ -33,6 +34,30 @@ final class Portal {
         guard clean.count == groups.count else { throw CocoaError(.validationMissingMandatoryProperty) }
         defaults.set(try JSONEncoder().encode(clean), forKey: "BackstageLaunchGroups")
         self.groups = clean
+    }
+
+    var loginGroup: LaunchGroup? { groups.first { $0.id == loginGroupID } }
+
+    func setLoginGroup(_ id: UUID?, in defaults: UserDefaults = .standard) {
+        defaults.set(id?.uuidString, forKey: LaunchGroup.loginKey)
+        loginGroupID = id
+    }
+
+    func startLoginGroup() {
+        guard loginGroup != nil else { return }
+        Task {
+            await refresh()
+            // Another scan may have replaced ours, and an open dialog belongs to the user.
+            while !hasScanned || confirmation != nil || progress != nil || problem != nil {
+                do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+            }
+            guard let group = loginGroup else { return }
+            let plan = SuitePlan.login(group, entries: entries, busy: busy, capture: Lifecycle.capture)
+            if !plan.targets.isEmpty { run(plan, attended: false) }
+            else if !plan.skipped.isEmpty {
+                problem = (["로그인 시 ‘\(group.name)’ 묶음을 실행하지 못했습니다."] + plan.skipped).joined(separator: "\n")
+            }
+        }
     }
 
     func sampleUsage() async {
@@ -116,7 +141,7 @@ final class Portal {
         } else { confirmation = plan }
     }
 
-    func run(_ plan: SuitePlan) {
+    func run(_ plan: SuitePlan, attended: Bool = true) {
         confirmation = nil
         guard progress == nil else { return }
         let ids = Set(plan.targets.map { $0.entry.id })
@@ -138,7 +163,7 @@ final class Portal {
             history.insert(record, at: 0)
             history = Array(history.prefix(20))
             await refresh()
-            if plan.targets.count > 1 || !plan.skipped.isEmpty || report.failed > 0 {
+            if plan.needsAlert(report, attended: attended) {
                 problem = report.text
             }
         }
