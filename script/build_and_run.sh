@@ -20,7 +20,10 @@ if [[ -f "$bin" ]]; then
   done < <(pgrep -x Backstage || true)
 fi
 mkdir -p "$app/Contents/Frameworks"
-sparkle=".build/artifacts/backstage/Sparkle"
+# SwiftPM derives the local package identity from the checkout directory.
+identity=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+sparkle=".build/artifacts/$identity/Sparkle"
+[[ -d "$sparkle/Sparkle.xcframework" ]] || { echo "Sparkle artifact missing: $sparkle" >&2; exit 1; }
 ditto "$sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
 codesign --verify --strict --deep "$app/Contents/Frameworks/Sparkle.framework"
 mkdir -p "$app/Contents/"{MacOS,Resources} .build/Icon.iconset

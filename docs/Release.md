@@ -35,7 +35,8 @@ python3 script/release.py dist/Backstage.app --mode release --previous 3
 set -eu
 export BACKSTAGE_STAGE=dist/github-4
 export BACKSTAGE_FEED_URL=https://github.com/stormixus/Backstage/releases/latest/download/appcast.xml
-tools="$PWD/.build/artifacts/backstage/Sparkle/bin"
+identity=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+tools="$PWD/.build/artifacts/$identity/Sparkle/bin"
 ./script/sparkle.sh
 swift test
 python3 -B script/test_release.py
